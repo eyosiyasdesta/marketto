@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Heart, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/hooks/store";
+import { FALLBACK_IMAGE } from "@/api";
 export const money = (n) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -14,7 +15,16 @@ export function ProductCard({ product: p }) {
     <article className="product-card">
       <div className="product-picture">
         <Link to="/products/$id" params={{ id: p.id }}>
-          <img src={p.image} alt={p.name} loading="lazy" />
+          <img
+            src={p.image}
+            alt={p.name}
+            loading="lazy"
+            onError={(e) => {
+              if (e.currentTarget.src !== FALLBACK_IMAGE) {
+                e.currentTarget.src = FALLBACK_IMAGE;
+              }
+            }}
+          />
         </Link>
         <span className="product-tag">{p.tag}</span>
         <Button

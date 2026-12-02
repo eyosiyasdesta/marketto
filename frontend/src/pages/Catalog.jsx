@@ -14,13 +14,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard, money } from "@/components/store/ProductCard";
-import { categories, getProduct } from "@/api";
+import { categories, getProduct, getCachedProduct, FALLBACK_IMAGE } from "@/api";
 import { productQuery } from "./Home";
 import { useStore } from "@/hooks/store";
 export function Catalog({ search = {} }) {
   const { data: products = [], isPending, isError, refetch } = useQuery(productQuery);
+  const sliderMax = Math.max(1000, ...products.map((p) => Math.ceil((p.price || 0) / 50) * 50));
   const [sort, setSort] = useState("featured"),
-    [max, setMax] = useState(200),
+    [max, setMax] = useState(1000),
     [category, setCategory] = useState(search.category || ""),
     [q, setQ] = useState(search.q || "");
   const rows = products
@@ -73,8 +74,8 @@ export function Catalog({ search = {} }) {
             id="price"
             type="range"
             min="0"
-            max="200"
-            step="5"
+            max={sliderMax}
+            step="10"
             value={max}
             onChange={(e) => setMax(Number(e.target.value))}
           />
@@ -83,7 +84,7 @@ export function Catalog({ search = {} }) {
             onClick={() => {
               setCategory("");
               setQ("");
-              setMax(200);
+              setMax(sliderMax);
             }}
           >
             Clear filters
@@ -138,7 +139,12 @@ export function ProductDetail({ id }) {
     isPending,
     isError,
     refetch,
-  } = useQuery({ queryKey: ["product", id], queryFn: () => getProduct(id) });
+  } = useQuery({
+    queryKey: ["product", id],
+    queryFn: () => getProduct(id),
+    initialData: () => getCachedProduct(id),
+    initialDataUpdatedAt: 0,
+  });
   const [variant, setVariant] = useState(""),
     [qty, setQty] = useState(1),
     [view, setView] = useState(0),

@@ -16,10 +16,15 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/store/ProductCard";
-import { heroImages, getProducts } from "@/api";
+import { heroImages, getProducts, initialProducts } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 
-export const productQuery = { queryKey: ["products"], queryFn: getProducts };
+export const productQuery = {
+  queryKey: ["products"],
+  queryFn: getProducts,
+  initialData: initialProducts,
+  initialDataUpdatedAt: 0,
+};
 
 const slides = [
   {
